@@ -244,9 +244,28 @@
 
     /* ================= SECTIONS ================= */
     .section {
-      margin-top: 36px;
       padding-top: 36px;
-      border-top: 1px solid var(--border);
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-title {
+      margin: 8px 0 6px;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .page-sub {
+      margin: 0;
+      color: var(--text-2);
+      font-size: 14.5px;
+      max-width: 62ch;
     }
 
     .sec-head {
@@ -740,43 +759,48 @@
     <div class="nav-inner">
       <button class="brand" id="brandHome">&lt;HoangHaoHanx /&gt;</button>
       <nav class="nav-right" aria-label="Main navigation">
-        <button class="nav-btn active" data-nav="gui" data-scroll="top" data-i18n="navHome">Home</button>
-        <button class="nav-btn" data-nav="gui" data-scroll="work" data-i18n="navWork">Work</button>
-        <button class="nav-btn" data-nav="gui" data-scroll="about" data-i18n="navAbout">About</button>
-        <button class="nav-btn" data-nav="gui" data-scroll="contact" data-i18n="navContact">Contact</button>
+        <button class="nav-btn active" data-view="home" data-i18n="navHome">Home</button>
+        <button class="nav-btn" data-view="work" data-i18n="navWork">Work</button>
+        <button class="nav-btn" data-view="about" data-i18n="navAbout">About</button>
+        <button class="nav-btn" data-view="contact" data-i18n="navContact">Contact</button>
         <button class="nav-pill" id="btnLang" title="Switch language (EN / VI)">EN / vi</button>
-        <button class="nav-pill" id="toggleCliBtn" title="Toggle Web CLI (`)">$_ cli</button>
+        <button class="nav-pill" id="toggleCliBtn" data-view="cli" title="Toggle Web CLI (`)">$_ cli</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- ==================== VIEW 1: GRID PORTFOLIO ==================== -->
-    <div class="view-panel active" id="view-gui">
-      <section class="hero" id="top">
-        <div class="kicker">/* <span data-i18n="kicker">Developer · Rust &amp; Linux Systems</span> */</div>
+    <!-- ==================== VIEW 1: HOME (CLEAN REFERENCE HERO) ==================== -->
+    <div class="view-panel active" id="view-home">
+      <section class="hero">
+        <div class="kicker">/* <span data-i18n="kicker">High School Teacher · Developer · Rust &amp; Linux</span> */</div>
         <h1 class="hero-title">
-          <span data-i18n="heroLine1">Hi, I'm HoangHaoHanx.</span>
-          <span class="muted" data-i18n="heroLine2">I build fast, reliable CLI &amp; system tools</span>
+          <span data-i18n="heroLine1">Hi, I'm Hoang (HoangHaoHanx).</span>
+          <span class="muted" data-i18n="heroLine2">High school teacher &amp; systems tool builder</span>
         </h1>
         <p class="hero-desc" data-i18n="heroDesc"></p>
         <div class="hero-actions">
           <button class="btn-neon" id="btnViewWork"><span data-i18n="ctaWork">View Work</span> <span>-&gt;</span></button>
+          <button class="btn-outline" id="btnViewAbout" data-i18n="ctaAbout">About Me</button>
           <button class="btn-outline" id="btnLaunchCli" data-i18n="ctaCli">$_ Open Web CLI</button>
           <button class="btn-outline" id="btnThemeCycle">theme: <span id="themeBadge">matrix</span></button>
         </div>
       </section>
+    </div>
 
-      <!-- WORK / PINNED PROJECTS -->
-      <section class="section" id="work">
+    <!-- ==================== VIEW 2: WORK (PINNED PROJECTS) ==================== -->
+    <div class="view-panel" id="view-work">
+      <section class="section">
+        <div class="page-header">
+          <div class="sec-label">/* <span data-i18n="secWork">Pinned Projects — Active &amp; Collaborations</span> */</div>
+          <h2 class="page-title" data-i18n="workPageTitle">Work &amp; Open-Source</h2>
+          <p class="page-sub" data-i18n="workPageSub">Repositories I actively build, collaborate on, and follow on GitHub.</p>
+        </div>
         <div class="sec-head">
-          <div>
-            <div class="sec-label">/* <span data-i18n="secWork">Pinned Projects — Active &amp; Collaborations</span> */</div>
-            <div class="gh-sync-bar">
-              <span class="gh-sync-pill" id="ghSyncStatus">[github: syncing...]</span>
-              <span id="ghProfileStats"></span>
-              <button class="gh-sync-btn" id="btnGhRefresh" title="Refresh GitHub API">[sync]</button>
-            </div>
+          <div class="gh-sync-bar" style="margin-top:0">
+            <span class="gh-sync-pill" id="ghSyncStatus">[github: syncing...]</span>
+            <span id="ghProfileStats"></span>
+            <button class="gh-sync-btn" id="btnGhRefresh" title="Refresh GitHub API">[sync]</button>
           </div>
           <div class="filter-row" id="projFilters">
             <button class="filter-btn active" data-filter="all" data-i18n="filterAll">All</button>
@@ -787,11 +811,15 @@
         </div>
         <div class="work-grid" id="workGrid"></div>
       </section>
+    </div>
 
-      <!-- ABOUT -->
-      <section class="section" id="about">
-        <div class="sec-head">
-          <div class="sec-label">/* <span data-i18n="secAbout">About &amp; Daily Stack</span> */</div>
+    <!-- ==================== VIEW 3: ABOUT (DEDICATED FULL PROFILE) ==================== -->
+    <div class="view-panel" id="view-about">
+      <section class="section">
+        <div class="page-header">
+          <div class="sec-label">/* <span data-i18n="secAbout">About Me &amp; Daily Stack</span> */</div>
+          <h2 class="page-title" data-i18n="aboutPageTitle">About Hoang (HoangHaoHanx)</h2>
+          <p class="page-sub" data-i18n="aboutPageSub">Background, daily tools, engineering principles, and online presence.</p>
         </div>
 
         <div class="card about-bio-card">
@@ -835,12 +863,42 @@
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- CONTACT: DIRECT GMAIL + BIO LINKS -->
-      <section class="section" id="contact">
-        <div class="sec-head">
+        <div class="card" style="margin-top:14px">
+          <div class="card-top">
+            <span class="card-title" data-i18n="toolsTitle">Tools, Crates &amp; Platforms</span>
+            <span class="badge">stack</span>
+          </div>
+          <div class="tags" id="toolsTags">
+            <span class="tag">Rust</span>
+            <span class="tag">C++</span>
+            <span class="tag">C# / .NET</span>
+            <span class="tag">Go</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">Tokio</span>
+            <span class="tag">Ratatui</span>
+            <span class="tag">Clap</span>
+            <span class="tag">Serde</span>
+            <span class="tag">Arch Linux</span>
+            <span class="tag">Hyprland</span>
+            <span class="tag">Termux</span>
+            <span class="tag">Neovim</span>
+            <span class="tag">tmux</span>
+            <span class="tag">Docker</span>
+            <span class="tag">PaperMC</span>
+            <span class="tag">GeyserMC</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 4: CONTACT (GMAIL + BIO LINKS) ==================== -->
+    <div class="view-panel" id="view-contact">
+      <section class="section">
+        <div class="page-header">
           <div class="sec-label">/* <span data-i18n="secContact">Direct Gmail &amp; Social Links</span> */</div>
+          <h2 class="page-title" data-i18n="contactPageTitle">Contact &amp; Bio Links</h2>
+          <p class="page-sub" data-i18n="contactPageSub">Send a direct Gmail message or reach out via GitHub, YouTube, Discord, Facebook, or Zalo.</p>
         </div>
         <div class="contact-grid">
           <div class="card">
@@ -878,19 +936,14 @@
           <div class="bio-stack" id="bioGrid"></div>
         </div>
       </section>
-
-      <footer>
-        <span>&lt;HoangHaoHanx /&gt; · Arch Linux &amp; Termux</span>
-        <span data-i18n="footerTip">Press ` to toggle Web CLI</span>
-      </footer>
     </div>
 
-    <!-- ==================== VIEW 2: WEB CLI ==================== -->
+    <!-- ==================== VIEW 5: WEB CLI ==================== -->
     <div class="view-panel" id="view-cli">
       <div class="cli-shell">
         <div class="cli-bar">
           <div><strong>visitor@hoanghaohanx</strong> — Tab: autocomplete | Up/Down: history | Ctrl+L: clear</div>
-          <button class="chip-cmd" id="btnBackGui" data-i18n="backGui">&lt;- Back to Grid</button>
+          <button class="chip-cmd" id="btnBackGui" data-i18n="backGui">&lt;- Back to Home</button>
         </div>
         <div class="cli-body" id="cliBody">
           <div id="cliHistory"></div>
@@ -917,6 +970,11 @@
         </div>
       </div>
     </div>
+
+    <footer>
+      <span>&lt;HoangHaoHanx /&gt; · Arch Linux &amp; Termux</span>
+      <span data-i18n="footerTip">Press ` to toggle Web CLI</span>
+    </footer>
   </main>
 
   <!-- MATRIX ASCII OVERLAY -->
@@ -1065,7 +1123,15 @@
         heroLine2: "High school teacher & systems tool builder",
         heroDesc: "A high school teacher in Vietnam who builds fast, low-footprint CLI/TUI utilities and cross-platform server tools with Rust, C++, C#, Arch Linux, and Android (Termux). Sharing open-source code on GitHub, content on YouTube (@ryuhiyami), and connecting via Discord, Facebook, and Zalo.",
         ctaWork: "View Work",
+        ctaAbout: "About Me",
         ctaCli: "$_ Open Web CLI",
+        workPageTitle: "Work & Open-Source",
+        workPageSub: "Repositories I actively build, collaborate on, and follow on GitHub.",
+        aboutPageTitle: "About Hoang (HoangHaoHanx)",
+        aboutPageSub: "Background, daily tools, engineering principles, and online presence.",
+        contactPageTitle: "Contact & Bio Links",
+        contactPageSub: "Send a direct Gmail message or reach out via GitHub, YouTube, Discord, Facebook, or Zalo.",
+        toolsTitle: "Tools, Crates & Platforms",
         secWork: "Pinned Projects — Active & Collaborations",
         filterAll: "All",
         filterBuilding: "Building",
@@ -1147,7 +1213,15 @@
         heroLine2: "Giáo viên cấp 3 & người xây dựng công cụ hệ thống",
         heroDesc: "Giáo viên cấp 3 tại Việt Nam đam mê lập trình hệ thống — xây dựng công cụ CLI/TUI gọn nhẹ, ít tốn tài nguyên và phần mềm đa nền tảng bằng Rust, C++, C# trên Arch Linux và Android (Termux). Chia sẻ mã nguồn trên GitHub, video trên YouTube (@ryuhiyami) và kết nối qua Discord, Facebook, Zalo.",
         ctaWork: "Xem dự án",
+        ctaAbout: "Giới thiệu",
         ctaCli: "$_ Mở Web CLI",
+        workPageTitle: "Dự án & Mã nguồn mở",
+        workPageSub: "Các dự án đang trực tiếp xây dựng, hợp tác phát triển và theo dõi trên GitHub.",
+        aboutPageTitle: "Giới thiệu về Hoàng (HoangHaoHanx)",
+        aboutPageSub: "Thông tin cá nhân, công cụ hằng ngày, nguyên tắc làm sản phẩm và các kênh kết nối.",
+        contactPageTitle: "Liên hệ & Bio Links",
+        contactPageSub: "Gửi Gmail công việc trực tiếp hoặc kết nối qua GitHub, YouTube, Discord, Facebook, Zalo.",
+        toolsTitle: "Công cụ, Thư viện & Nền tảng",
         secWork: "Dự án đã ghim — Đang làm & Hợp tác",
         filterAll: "Tất cả",
         filterBuilding: "Đang làm",
@@ -1493,8 +1567,8 @@
       renderProjects();
     });
 
-    const viewGui = document.getElementById("view-gui");
-    const viewCli = document.getElementById("view-cli");
+    const VIEWS = ["home", "work", "about", "contact", "cli"];
+    let currentView = "home";
     const toggleCliBtn = document.getElementById("toggleCliBtn");
     const cliInput = document.getElementById("cliInput");
     const cliGhost = document.getElementById("cliGhost");
@@ -1512,12 +1586,21 @@
         `<span class="ps1-sep">$</span>`;
     }
 
-    function setMode(mode) {
-      const isCli = mode === "cli";
-      viewGui.classList.toggle("active", !isCli);
-      viewCli.classList.toggle("active", isCli);
-      toggleCliBtn.classList.toggle("active", isCli);
-      if (isCli) setTimeout(() => cliInput.focus(), 40);
+    function setView(viewName, updateHash = true) {
+      const target = VIEWS.includes(viewName) ? viewName : "home";
+      currentView = target;
+      VIEWS.forEach(v => {
+        const panel = document.getElementById(`view-${v}`);
+        if (panel) panel.classList.toggle("active", v === target);
+      });
+      document.querySelectorAll("[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === target);
+      });
+      if (updateHash) {
+        try { history.replaceState(null, "", target === "home" ? "#home" : `#${target}`); } catch {}
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (target === "cli") setTimeout(() => cliInput.focus(), 40);
     }
 
     document.getElementById("btnLang").addEventListener("click", () => {
@@ -1526,30 +1609,30 @@
       showToast(`[OK] Language: ${next.toUpperCase()}`);
     });
 
-    toggleCliBtn.addEventListener("click", () => setMode(viewCli.classList.contains("active") ? "gui" : "cli"));
-    document.getElementById("btnLaunchCli").addEventListener("click", () => setMode("cli"));
-    document.getElementById("btnBackGui").addEventListener("click", () => setMode("gui"));
-    document.getElementById("btnViewWork").addEventListener("click", () => {
-      document.getElementById("work").scrollIntoView({ behavior: "smooth" });
+    document.querySelectorAll("[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view === "cli" && currentView === "cli") {
+          setView("home");
+        } else {
+          setView(btn.dataset.view);
+        }
+      });
     });
-    document.getElementById("brandHome").addEventListener("click", () => {
-      setMode("gui");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+
+    document.getElementById("btnLaunchCli").addEventListener("click", () => setView("cli"));
+    document.getElementById("btnBackGui").addEventListener("click", () => setView("home"));
+    document.getElementById("btnViewWork").addEventListener("click", () => setView("work"));
+    document.getElementById("btnViewAbout").addEventListener("click", () => setView("about"));
+    document.getElementById("brandHome").addEventListener("click", () => setView("home"));
     document.getElementById("btnThemeCycle").addEventListener("click", () => {
       const next = THEMES[(themeIndex + 1) % THEMES.length];
       applyTheme(next);
       showToast(`[OK] Theme: ${next}`);
     });
 
-    document.querySelectorAll("[data-nav='gui']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        setMode("gui");
-        document.querySelectorAll("[data-nav='gui']").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const el = document.getElementById(btn.dataset.scroll);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      });
+    window.addEventListener("hashchange", () => {
+      const h = location.hash.replace("#", "").toLowerCase();
+      if (VIEWS.includes(h)) setView(h, false);
     });
 
     // =========================================================================
@@ -1758,11 +1841,8 @@
       social: () => CONFIG.socials.map(s => `- ${s.label.padEnd(10)} -> ${s.value}`).join("\n"),
 
       gmail: () => {
-        setMode("gui");
-        setTimeout(() => {
-          document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
-          document.getElementById("fName").focus();
-        }, 80);
+        setView("contact");
+        setTimeout(() => document.getElementById("fName").focus(), 60);
         return `Direct Gmail: ${CONFIG.gmail}`;
       },
 
@@ -1821,7 +1901,7 @@
       },
 
       sudo: () => "visitor is not in the sudoers file. This incident will be reported.",
-      gui: () => { setMode("gui"); return "[OK] Switched to Grid view."; },
+      gui: () => { setView("home"); return "[OK] Switched to Home view."; },
       clear: () => { cliHistoryEl.innerHTML = ""; return null; }
     };
 
@@ -1919,7 +1999,7 @@
         if (matrixOverlay.classList.contains("open")) stopMatrix();
       } else if (e.key === "`" && tag !== "INPUT" && tag !== "TEXTAREA") {
         e.preventDefault();
-        setMode(viewCli.classList.contains("active") ? "gui" : "cli");
+        setView(currentView === "cli" ? "home" : "cli");
       }
     });
 
@@ -1930,6 +2010,8 @@
     applyLang("en");
     execCommand("sumfetch");
     syncGitHubRepos();
+    const initHash = location.hash.replace("#", "").toLowerCase();
+    if (VIEWS.includes(initHash)) setView(initHash, false);
   </script>
 </body>
 </html>
