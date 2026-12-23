@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>&lt;HoangHaoHanx /&gt; — Developer &amp; Web CLI</title>
+  <title>&lt;HoangHaoHanx /&gt; — Hoang · Teacher &amp; Developer</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <meta name="description" content="HoangHaoHanx — Developer, Rust enjoyer, Arch Linux & Termux tinkerer. Minimal Grid Portfolio & Interactive Web CLI." />
+  <meta name="description" content="Hoang (HoangHaoHanx) — High school teacher and developer. Building fast CLI/TUI and system tools with Rust, C++, C#, Arch Linux & Termux." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hoanghaohanx.github.io/" />
-  <meta property="og:title" content="<HoangHaoHanx /> — Developer & Web CLI" />
-  <meta property="og:description" content="Fast, reliable CLI/TUI & system tools built with Rust, C++, C#, Arch Linux & Termux. Interactive terminal portfolio." />
+  <meta property="og:title" content="<HoangHaoHanx /> — Hoang · High School Teacher & Developer" />
+  <meta property="og:description" content="High school teacher & software developer. Fast, low-footprint CLI/TUI & system tools with Rust, C++, C#, Arch Linux & Termux." />
   <meta property="og:image" content="https://hoanghaohanx.github.io/og-preview.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="<HoangHaoHanx /> — Developer & Web CLI" />
-  <meta name="twitter:description" content="Fast, reliable CLI/TUI & system tools. Interactive Web CLI portfolio." />
+  <meta name="twitter:title" content="<HoangHaoHanx /> — Hoang · High School Teacher & Developer" />
+  <meta name="twitter:description" content="High school teacher & software developer. Interactive Web CLI portfolio." />
   <meta name="twitter:image" content="https://hoanghaohanx.github.io/og-preview.svg" />
   <meta name="theme-color" content="#080808" />
   <style>
@@ -427,6 +427,36 @@
     .card-action:hover { border-color: var(--accent); background: var(--accent-soft); }
 
     /* ================= ABOUT ================= */
+    .about-bio-card {
+      margin-bottom: 14px;
+    }
+
+    .bio-kv {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .bio-kv-item { min-width: 0; }
+    .bio-kv-k { color: var(--text-3); display: block; margin-bottom: 2px; }
+    .bio-kv-v { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+    .bio-paragraphs p {
+      margin: 0 0 10px;
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .bio-paragraphs p:last-child { margin-bottom: 0; }
+
     .about-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -763,6 +793,16 @@
         <div class="sec-head">
           <div class="sec-label">/* <span data-i18n="secAbout">About &amp; Daily Stack</span> */</div>
         </div>
+
+        <div class="card about-bio-card">
+          <div class="card-top">
+            <span class="card-title" data-i18n="bioCardTitle">Profile &amp; Background</span>
+            <span class="badge">HoangHaoHanx</span>
+          </div>
+          <div class="bio-kv" id="bioKv"></div>
+          <div class="bio-paragraphs" id="bioParagraphs"></div>
+        </div>
+
         <div class="about-grid">
           <div class="card">
             <div>
@@ -894,8 +934,12 @@
     // 1. CONFIG LAYER
     // =========================================================================
     const CONFIG = {
+      fullName: "Hoang",
+      fullNameVi: "Hoàng",
       name: "HoangHaoHanx",
       alias: "@ryuhiyami",
+      roleEn: "High School Teacher & Developer",
+      roleVi: "Giáo viên cấp 3 & Lập trình viên",
       gmail: "hl283267@gmail.com",
       ps1User: "visitor",
       ps1Host: "hoanghaohanx",
@@ -1016,10 +1060,10 @@
         navWork: "Work",
         navAbout: "About",
         navContact: "Contact",
-        kicker: "Developer · Rust & Linux Systems",
-        heroLine1: "Hi, I'm HoangHaoHanx.",
-        heroLine2: "I build fast, reliable CLI & system tools",
-        heroDesc: "A developer focused on Rust, C++, C#, terminal UIs, and lightweight tooling for Arch Linux and Android (Termux). Building zero-bloat, cross-platform software that performs anywhere.",
+        kicker: "High School Teacher · Developer · Rust & Linux",
+        heroLine1: "Hi, I'm Hoang (HoangHaoHanx).",
+        heroLine2: "High school teacher & systems tool builder",
+        heroDesc: "A high school teacher in Vietnam who builds fast, low-footprint CLI/TUI utilities and cross-platform server tools with Rust, C++, C#, Arch Linux, and Android (Termux). Sharing open-source code on GitHub, content on YouTube (@ryuhiyami), and connecting via Discord, Facebook, and Zalo.",
         ctaWork: "View Work",
         ctaCli: "$_ Open Web CLI",
         secWork: "Pinned Projects — Active & Collaborations",
@@ -1027,7 +1071,21 @@
         filterBuilding: "Building",
         filterCollab: "Collaborating",
         filterFav: "Following",
-        secAbout: "About & Daily Stack",
+        secAbout: "About Me & Daily Stack",
+        bioCardTitle: "Profile & Background",
+        bioKv: [
+          ["Name", "Hoang"],
+          ["Username", "HoangHaoHanx / @ryuhiyami"],
+          ["Occupation", "High School Teacher"],
+          ["Focus", "Rust, C++, C#, CLI/TUI, Arch Linux, Termux"],
+          ["Channels", "GitHub · YouTube · Discord · Facebook · Zalo"],
+          ["Work Email", "hl283267@gmail.com"]
+        ],
+        bioParagraphs: [
+          "I am Hoang (known online as HoangHaoHanx and @ryuhiyami), currently working as a high school teacher in Vietnam. Alongside teaching, I spend my time designing and building lightweight software, terminal UIs, and automation tools.",
+          "My core focus is Rust, followed closely by C++ and C#, while exploring many other languages out of curiosity. I care strongly about clean cross-platform scripts, minimal memory footprint, and tools that run smoothly everywhere — from Arch Linux desktops to Android phones via Termux.",
+          "Online, I maintain open-source projects on GitHub (such as Install_minecraft_server and collaborations like AnimeVietSub_TUI and wiki_CPK), share videos on YouTube (@ryuhiyami), and stay reachable via Gmail, Discord, Facebook, and Zalo. Outside of teaching and coding, I enjoy watching anime."
+        ],
         langTitle: "Languages I use the most",
         buildTitle: "How I build",
         aboutItems: [
@@ -1084,10 +1142,10 @@
         navWork: "Dự án",
         navAbout: "Giới thiệu",
         navContact: "Liên hệ",
-        kicker: "Lập trình viên · Rust & Hệ thống Linux",
-        heroLine1: "Xin chào, tôi là HoangHaoHanx.",
-        heroLine2: "Tôi xây dựng công cụ CLI & hệ thống tối ưu",
-        heroDesc: "Lập trình viên tập trung vào Rust, C++, C#, giao diện dòng lệnh (TUI/CLI) và công cụ gọn nhẹ cho Arch Linux cùng Android (Termux). Ưu tiên hiệu năng, ít tốn tài nguyên và chạy đa nền tảng.",
+        kicker: "Giáo viên cấp 3 · Lập trình viên · Rust & Linux",
+        heroLine1: "Xin chào, tôi là Hoàng (HoangHaoHanx).",
+        heroLine2: "Giáo viên cấp 3 & người xây dựng công cụ hệ thống",
+        heroDesc: "Giáo viên cấp 3 tại Việt Nam đam mê lập trình hệ thống — xây dựng công cụ CLI/TUI gọn nhẹ, ít tốn tài nguyên và phần mềm đa nền tảng bằng Rust, C++, C# trên Arch Linux và Android (Termux). Chia sẻ mã nguồn trên GitHub, video trên YouTube (@ryuhiyami) và kết nối qua Discord, Facebook, Zalo.",
         ctaWork: "Xem dự án",
         ctaCli: "$_ Mở Web CLI",
         secWork: "Dự án đã ghim — Đang làm & Hợp tác",
@@ -1095,7 +1153,21 @@
         filterBuilding: "Đang làm",
         filterCollab: "Hợp tác",
         filterFav: "Theo dõi",
-        secAbout: "Giới thiệu & Công nghệ",
+        secAbout: "Giới thiệu bản thân & Công nghệ",
+        bioCardTitle: "Hồ sơ & Giới thiệu",
+        bioKv: [
+          ["Họ tên", "Hoàng"],
+          ["Username", "HoangHaoHanx / @ryuhiyami"],
+          ["Công việc", "Giáo viên cấp 3 (THPT)"],
+          ["Chuyên môn", "Rust, C++, C#, CLI/TUI, Arch Linux, Termux"],
+          ["Mạng xã hội", "GitHub · YouTube · Discord · Facebook · Zalo"],
+          ["Gmail công việc", "hl283267@gmail.com"]
+        ],
+        bioParagraphs: [
+          "Tôi là Hoàng (trên mạng thường dùng tên HoangHaoHanx và @ryuhiyami), hiện đang là giáo viên tại trường cấp 3. Song song với công việc giảng dạy, tôi dành thời gian nghiên cứu và xây dựng các công cụ dòng lệnh (CLI/TUI), script tự động hóa và phần mềm hệ thống gọn nhẹ.",
+          "Ngôn ngữ chính của tôi là Rust, tiếp theo là C++ và C#, cùng với việc tự tìm hiểu thêm nhiều ngôn ngữ khác bằng cách trực tiếp làm dự án thực tế. Tôi đặc biệt ưu tiên hiệu năng, mức tiêu thụ RAM thấp và khả năng chạy đa nền tảng — từ Arch Linux trên máy tính cho tới Android qua Termux.",
+          "Trên các nền tảng trực tuyến, tôi duy trì các dự án mã nguồn mở tại GitHub (như Install_minecraft_server cùng các dự án hợp tác AnimeVietSub_TUI và wiki_CPK), chia sẻ nội dung trên YouTube (@ryuhiyami) và luôn sẵn sàng trao đổi công việc qua Gmail, Discord, Facebook hoặc Zalo. Ngoài giờ dạy học và viết code, sở thích lớn nhất của tôi là xem anime."
+        ],
         langTitle: "Ngôn ngữ dùng nhiều nhất",
         buildTitle: "Nguyên tắc làm sản phẩm",
         aboutItems: [
@@ -1358,6 +1430,14 @@
       document.getElementById("fSubject").placeholder = t.phSubject;
       document.getElementById("fMessage").placeholder = t.phMessage;
 
+      document.getElementById("bioKv").innerHTML = t.bioKv
+        .map(([k, v]) => `<div class="bio-kv-item"><span class="bio-kv-k">${k}</span><span class="bio-kv-v">${v}</span></div>`)
+        .join("");
+
+      document.getElementById("bioParagraphs").innerHTML = t.bioParagraphs
+        .map(p => `<p>${p}</p>`)
+        .join("");
+
       document.getElementById("aboutList").innerHTML = t.aboutItems
         .map(([head, body]) => `<li><strong>${head}</strong> ${body}</li>`)
         .join("");
@@ -1490,7 +1570,7 @@
         "~": {
           type: "dir",
           children: {
-            "README.md": `# ${CONFIG.name} (${CONFIG.alias})\n\n${I18N[currentLang].heroDesc}\n\nGitHub: https://github.com/HoangHaoHanx\nGmail:  ${CONFIG.gmail}`,
+            "README.md": `# ${currentLang === "vi" ? CONFIG.fullNameVi : CONFIG.fullName} (${CONFIG.name} / ${CONFIG.alias})\nRole: ${currentLang === "vi" ? CONFIG.roleVi : CONFIG.roleEn}\n\n${I18N[currentLang].bioParagraphs.join("\n\n")}\n\nGitHub: https://github.com/HoangHaoHanx\nGmail:  ${CONFIG.gmail}`,
             "skills.json": JSON.stringify({
               main: { Rust: "60%", "C++ & C#": "30%", "Go/TS/Java/Lua/Shell": "10%" },
               os: ["Arch Linux (Hyprland)", "Android (Termux)", "Windows", "macOS"],
@@ -1583,16 +1663,17 @@
 
       sumfetch: () => `<pre>       /\\           ${CONFIG.ps1User}@${CONFIG.ps1Host}
       /  \\          ---------------------------
-     /\\   \\         Name:     ${CONFIG.name} (${CONFIG.alias})
-    /      \\        OS:       Arch Linux · Hyprland · Termux
-   /   ,,   \\       Main:     Rust (60%) · C++ &amp; C# (30%)
-  /   |  |  -\\      Building: Install_minecraft_server
- /_-''    ''-_\\     Collab:   AnimeVietSub_TUI · wiki_CPK
+     /\\   \\         Name:     ${currentLang === "vi" ? CONFIG.fullNameVi : CONFIG.fullName} (${CONFIG.name} / ${CONFIG.alias})
+    /      \\        Role:     ${currentLang === "vi" ? CONFIG.roleVi : CONFIG.roleEn}
+   /   ,,   \\       OS:       Arch Linux · Hyprland · Termux
+  /   |  |  -\\      Main:     Rust (60%) · C++ &amp; C# (30%)
+ /_-''    ''-_\\     Building: Install_minecraft_server
+                    Collab:   AnimeVietSub_TUI · wiki_CPK
                     Gmail:    ${CONFIG.gmail}
                     GitHub:   github.com/HoangHaoHanx</pre>`,
 
       neofetch: () => BIN.sumfetch(),
-      whoami: () => `${CONFIG.name} (${CONFIG.alias}) — ${I18N[currentLang].kicker}`,
+      whoami: () => `${currentLang === "vi" ? CONFIG.fullNameVi : CONFIG.fullName} (${CONFIG.name} / ${CONFIG.alias}) — ${I18N[currentLang].kicker}`,
       pwd: () => cwd.replace("~", "/home/hoanghaohanx"),
 
       ls: (args) => {
