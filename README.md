@@ -1,23 +1,24 @@
 # HoangHaoHanx.github.io
 
-Personal developer portfolio and interactive Web CLI built with zero dependencies.
+Personal portfolio and interactive Web CLI for **Hoang (`HoangHaoHanx`)** — zero dependencies, 100% bilingual (`EN / VI`).
 
 Live site: https://hoanghaohanx.github.io
 
 ## Highlights
 
-- Minimal grid developer UI with 100% English and Vietnamese (`EN / VI`) toggle
-- Interactive Web CLI (`LiveTerm` / `m4tt72/terminal` inspired) with Tab autocomplete, Up/Down history, and `Ctrl+L`
-- Virtual Arch Linux filesystem (`ls`, `cd`, `pwd`, `cat`, `tree`)
-- Live GitHub repository sync (stars, language, latest push) with 15-minute `localStorage` cache
+- Clean multi-view navigation (`#home`, `#work`, `#about`, `#contact`, `#cli`) with responsive mobile layout
+- Dedicated **About** page with full biography, education, teaching & freelance IT career, operating systems (`Arch Linux`, `Android Termux`, `Windows`, `macOS`, `iOS`), and full language/tool stack
+- Live GitHub API sync (profile repos/followers, pinned repository stars & latest push) with 15-minute `localStorage` cache and manual `[sync]` trigger
+- Interactive Web CLI (`LiveTerm` / `m4tt72/terminal` inspired) with Tab autocomplete, Up/Down history, `Ctrl+L`, and virtual Arch Linux filesystem (`ls`, `cd`, `pwd`, `cat`, `tree`)
 - Direct Gmail contact compose form (`hl283267@gmail.com`) and social bio links
-- System commands and lightweight ASCII Easter eggs (`sumfetch`, `uname -a`, `uptime`, `ping`, `matrix`, `calc`, `theme`)
+- Persisted `EN / VI` language and theme (`matrix`, `arch`, `violet`, `gruvbox`) preferences in `localStorage`
 
 ## CLI Commands
 
 ```text
 help        List available commands
 sumfetch    System & developer profile summary
+os          Operating systems I use daily
 ls / cd     Browse virtual Arch Linux filesystem
 cat <file>  Read virtual files (README.md, skills.json, contact.txt, anime.log)
 tree        Display virtual directory tree
