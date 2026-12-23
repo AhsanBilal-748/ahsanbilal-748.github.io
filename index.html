@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>&lt;HoangHaoHanx /&gt; — Developer &amp; Web CLI</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <meta name="description" content="HoangHaoHanx — Developer, Rust enjoyer, Arch Linux & Termux tinkerer. Minimal Grid Portfolio & Interactive Web CLI." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hoanghaohanx.github.io/" />
@@ -264,6 +265,46 @@
     }
 
     .sec-label span { color: var(--accent); }
+
+    .gh-sync-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-top: 6px;
+    }
+
+    .gh-sync-pill {
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+    }
+
+    .gh-sync-pill.live {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .gh-sync-btn {
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .gh-sync-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
     .filter-row {
       display: flex;
@@ -699,7 +740,14 @@
       <!-- WORK / PINNED PROJECTS -->
       <section class="section" id="work">
         <div class="sec-head">
-          <div class="sec-label">/* <span data-i18n="secWork">Pinned Projects — Active &amp; Collaborations</span> */</div>
+          <div>
+            <div class="sec-label">/* <span data-i18n="secWork">Pinned Projects — Active &amp; Collaborations</span> */</div>
+            <div class="gh-sync-bar">
+              <span class="gh-sync-pill" id="ghSyncStatus">[github: syncing...]</span>
+              <span id="ghProfileStats"></span>
+              <button class="gh-sync-btn" id="btnGhRefresh" title="Refresh GitHub API">[sync]</button>
+            </div>
+          </div>
           <div class="filter-row" id="projFilters">
             <button class="filter-btn active" data-filter="all" data-i18n="filterAll">All</button>
             <button class="filter-btn" data-filter="building" data-i18n="filterBuilding">Building</button>
@@ -1110,47 +1158,81 @@
     // =========================================================================
     // 3. LIVE GITHUB API SYNC (15-min localStorage cache, non-blocking)
     // =========================================================================
-    async function syncGitHubRepos() {
-      const CACHE_KEY = "hhh_gh_sync_v1";
+    async function syncGitHubRepos(force = false) {
+      const CACHE_KEY = "hhh_gh_sync_v2";
       const TTL = 15 * 60 * 1000;
+      const statusEl = document.getElementById("ghSyncStatus");
+      const statsEl = document.getElementById("ghProfileStats");
 
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Date.now() - parsed.ts < TTL && parsed.data) {
-            applyRepoData(parsed.data);
-            return;
+      statusEl.className = "gh-sync-pill";
+      statusEl.textContent = "[github: syncing...]";
+
+      if (!force) {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Date.now() - parsed.ts < TTL && parsed.data) {
+              applyRepoData(parsed.data.repos || {});
+              renderProfileStats(parsed.data.profile, statsEl);
+              statusEl.className = "gh-sync-pill live";
+              statusEl.textContent = "[github: cached]";
+              return;
+            }
           }
-        }
-      } catch {}
+        } catch {}
+      }
 
       const targets = CONFIG.projects.filter(p => p.repo);
-      const results = {};
+      const repos = {};
+      let profile = null;
       let okCount = 0;
 
-      await Promise.all(targets.map(async (p) => {
+      const userReq = fetch("https://api.github.com/users/HoangHaoHanx", {
+        headers: { Accept: "application/vnd.github+json" }
+      }).then(async (res) => {
+        if (!res.ok) return;
+        const u = await res.json();
+        profile = { repos: u.public_repos ?? 0, followers: u.followers ?? 0 };
+        okCount++;
+      }).catch(() => {});
+
+      const repoReqs = targets.map(async (p) => {
         try {
           const res = await fetch(`https://api.github.com/repos/${p.repo}`, {
             headers: { Accept: "application/vnd.github+json" }
           });
           if (!res.ok) return;
           const json = await res.json();
-          results[p.repo] = {
+          repos[p.repo] = {
             stars: json.stargazers_count ?? p.stars,
             lang: json.language || null,
             updated: json.pushed_at ? json.pushed_at.slice(0, 10) : ""
           };
           okCount++;
         } catch {}
-      }));
+      });
+
+      await Promise.all([userReq, ...repoReqs]);
 
       if (okCount > 0) {
-        applyRepoData(results);
+        applyRepoData(repos);
+        renderProfileStats(profile, statsEl);
+        statusEl.className = "gh-sync-pill live";
+        statusEl.textContent = "[github: live]";
         try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: results }));
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: { profile, repos } }));
         } catch {}
+        if (force) showToast("[OK] GitHub Live Sync updated");
+      } else {
+        statusEl.className = "gh-sync-pill";
+        statusEl.textContent = "[github: local fallback]";
       }
+    }
+
+    function renderProfileStats(profile, el) {
+      if (!profile || !el) return;
+      el.textContent = `repos: ${profile.repos} | followers: ${profile.followers}`;
     }
 
     function applyRepoData(map) {
@@ -1221,30 +1303,39 @@
             </div>
             <div class="card-foot">
               <div class="tags">${p.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
-              <button class="card-action" data-copy-url="${p.url}" data-copy-name="${p.name}">${t.repoBtn}</button>
+              <a class="card-action" href="${p.url}" target="_blank" rel="noopener noreferrer">${t.repoBtn}</a>
             </div>
           </article>
         `;
       }).join("");
-
-      grid.querySelectorAll("[data-copy-url]").forEach(btn => {
-        btn.addEventListener("click", () => copyText(btn.dataset.copyUrl, btn.dataset.copyName));
-      });
     }
 
     function renderBioLinks() {
       const bioGrid = document.getElementById("bioGrid");
-      bioGrid.innerHTML = CONFIG.socials.map(s => `
-        <button class="bio-card" data-val="${s.value}" data-label="${s.label}">
-          <div>
-            <span class="bio-label">${s.label}</span>
-            <span class="bio-sub">${s.sub}</span>
-          </div>
-          <span class="bio-arrow">${s.action === "copy" ? "[copy]" : "->"}</span>
-        </button>
-      `).join("");
+      bioGrid.innerHTML = CONFIG.socials.map(s => {
+        if (s.action === "link") {
+          return `
+            <a class="bio-card" href="${s.value}" target="_blank" rel="noopener noreferrer">
+              <div>
+                <span class="bio-label">${s.label}</span>
+                <span class="bio-sub">${s.sub}</span>
+              </div>
+              <span class="bio-arrow">-&gt;</span>
+            </a>
+          `;
+        }
+        return `
+          <button class="bio-card" data-val="${s.value}" data-label="${s.label}">
+            <div>
+              <span class="bio-label">${s.label}</span>
+              <span class="bio-sub">${s.sub}</span>
+            </div>
+            <span class="bio-arrow">[copy]</span>
+          </button>
+        `;
+      }).join("");
 
-      bioGrid.querySelectorAll(".bio-card").forEach(btn => {
+      bioGrid.querySelectorAll("button.bio-card").forEach(btn => {
         btn.addEventListener("click", () => copyText(btn.dataset.val, btn.dataset.label));
       });
     }
@@ -1750,6 +1841,8 @@
         setMode(viewCli.classList.contains("active") ? "gui" : "cli");
       }
     });
+
+    document.getElementById("btnGhRefresh").addEventListener("click", () => syncGitHubRepos(true));
 
     // Boot
     renderPrompt();
