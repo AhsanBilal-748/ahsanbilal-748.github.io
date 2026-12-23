@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#080808"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <line x1="0" y1="84" x2="1200" y2="84" stroke="#1f2225" stroke-width="1"/>
+  <text x="80" y="50" fill="#00ff41" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22" font-weight="700">&lt;HoangHaoHanx /&gt;</text>
+  <text x="1120" y="50" text-anchor="end" fill="#8e9299" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18">Home   Work   About   Contact   $_ cli</text>
+
+  <text x="80" y="185" fill="#5e636a" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="22">/* <tspan fill="#00ff41">Developer · Rust &amp; Linux Systems</tspan> */</text>
+  <text x="80" y="275" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="72" font-weight="800" letter-spacing="-2">Hi, I'm HoangHaoHanx.</text>
+  <text x="80" y="355" fill="#8e9299" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="66" font-weight="800" letter-spacing="-2">I build fast, reliable CLI</text>
+  <text x="80" y="425" fill="#8e9299" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="66" font-weight="800" letter-spacing="-2">&amp; system tools</text>
+
+  <rect x="80" y="485" width="230" height="58" rx="4" fill="#00ff41"/>
+  <text x="195" y="521" text-anchor="middle" fill="#050505" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20" font-weight="700">View Work  -&gt;</text>
+
+  <rect x="330" y="485" width="260" height="58" rx="4" fill="#0e0f10" stroke="#1f2225" stroke-width="1.5"/>
+  <text x="460" y="521" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20">$_ Open Web CLI</text>
+</svg>

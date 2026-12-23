@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&lt;HoangHaoHanx /&gt; — Developer &amp; Web CLI</title>
+  <meta name="description" content="HoangHaoHanx — Developer, Rust enjoyer, Arch Linux & Termux tinkerer. Minimal Grid Portfolio & Interactive Web CLI." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hoanghaohanx.github.io/" />
+  <meta property="og:title" content="<HoangHaoHanx /> — Developer & Web CLI" />
+  <meta property="og:description" content="Fast, reliable CLI/TUI & system tools built with Rust, C++, C#, Arch Linux & Termux. Interactive terminal portfolio." />
+  <meta property="og:image" content="https://hoanghaohanx.github.io/og-preview.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="<HoangHaoHanx /> — Developer & Web CLI" />
+  <meta name="twitter:description" content="Fast, reliable CLI/TUI & system tools. Interactive Web CLI portfolio." />
+  <meta name="twitter:image" content="https://hoanghaohanx.github.io/og-preview.svg" />
+  <meta name="theme-color" content="#080808" />
+  <style>
+    :root {
+      --bg: #080808;
+      --grid: rgba(255, 255, 255, 0.045);
+      --surface: #0e0f10;
+      --surface-2: #141618;
+      --border: #1f2225;
+      --accent: #00ff41;
+      --accent-soft: rgba(0, 255, 65, 0.11);
+      --accent-text: #050505;
+      --text: #ffffff;
+      --text-2: #8e9299;
+      --text-3: #5e636a;
+      --error: #ff5f56;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    }
+
+    [data-theme="arch"] {
+      --accent: #1793d1;
+      --accent-soft: rgba(23, 147, 209, 0.14);
+      --accent-text: #06090e;
+    }
+
+    [data-theme="violet"] {
+      --accent: #8b5cf6;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-text: #ffffff;
+    }
+
+    [data-theme="gruvbox"] {
+      --bg: #1d2021;
+      --surface: #282828;
+      --surface-2: #32302f;
+      --border: #3c3836;
+      --accent: #b8bb26;
+      --accent-soft: rgba(184, 187, 38, 0.14);
+      --accent-text: #1d2021;
+      --text: #ebdbb2;
+      --text-2: #a89984;
+      --text-3: #7c6f64;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 44px 44px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ================= NAVBAR ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 8, 8, 0.94);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .brand {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      min-height: 32px;
+      padding: 4px 2px;
+      transition: color 0.15s;
+    }
+
+    .nav-btn:hover, .nav-btn.active { color: var(--accent); }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .nav-pill:hover, .nav-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* ================= LAYOUT ================= */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 72px;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* ================= HERO ================= */
+    .hero {
+      padding: clamp(50px, 9.5vh, 100px) 0 46px;
+      max-width: 820px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      margin-bottom: 18px;
+      color: var(--text-3);
+    }
+
+    .kicker span { color: var(--accent); }
+
+    .hero-title {
+      margin: 0 0 24px;
+      font-size: clamp(2.15rem, 6.1vw, 4.15rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-title .muted {
+      display: block;
+      color: var(--text-2);
+    }
+
+    .hero-desc {
+      margin: 0 0 32px;
+      max-width: 54ch;
+      color: var(--text-2);
+      font-size: 15.5px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: filter 0.15s, transform 0.12s;
+    }
+
+    .btn-neon:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(14, 15, 16, 0.9);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ================= SECTIONS ================= */
+    .section {
+      margin-top: 36px;
+      padding-top: 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .sec-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .sec-label span { color: var(--accent); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* ================= PROJECTS ================= */
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 18px;
+      min-width: 0;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover { border-color: var(--accent); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .badge.muted { color: var(--text-2); }
+
+    .card-desc {
+      margin: 0 0 14px;
+      color: var(--text-2);
+      font-size: 13.5px;
+    }
+
+    .card-meta-line {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      margin-bottom: 10px;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+
+    .card-action {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .card-action:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* ================= ABOUT ================= */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .lang-row { margin-bottom: 12px; }
+    .lang-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .lang-bar {
+      height: 6px;
+      border-radius: 2px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .lang-fill { height: 100%; background: var(--accent); }
+
+    .about-list {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text-2);
+      font-size: 13.5px;
+    }
+    .about-list li { margin-bottom: 7px; }
+    .about-list strong { color: var(--text); font-weight: 600; }
+
+    /* ================= CONTACT ================= */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    .gmail-form { display: flex; flex-direction: column; gap: 12px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #0a0b0c;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .field textarea { min-height: 104px; resize: vertical; line-height: 1.5; }
+
+    .form-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: none;
+      overflow-wrap: anywhere;
+    }
+    .form-status.show { display: block; }
+    .form-status.ok { border-color: var(--accent); color: var(--accent); }
+    .form-status.err { border-color: var(--error); color: var(--error); }
+
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .bio-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .bio-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .bio-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .bio-label { font-weight: 700; color: var(--text); display: block; }
+    .bio-sub { font-size: 11.5px; color: var(--text-2); display: block; overflow-wrap: anywhere; }
+    .bio-arrow { color: var(--accent); font-size: 12.5px; flex-shrink: 0; }
+
+    /* ================= WEB CLI ================= */
+    .cli-shell {
+      margin-top: 24px;
+      background: rgba(10, 11, 12, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .cli-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .cli-bar strong { color: var(--accent); }
+
+    .cli-body {
+      padding: 16px;
+      min-height: 360px;
+      max-height: 60vh;
+      overflow-y: auto;
+      cursor: text;
+    }
+
+    .cli-entry { margin-bottom: 12px; word-break: break-word; }
+    .ps1-user { color: var(--accent); font-weight: 700; }
+    .ps1-sep { color: var(--text-3); }
+    .ps1-host { color: var(--text-2); }
+    .ps1-path { color: var(--text); }
+
+    .cli-out {
+      margin-top: 4px;
+      color: #c9d1d9;
+      white-space: pre-wrap;
+    }
+
+    .cli-out pre {
+      margin: 4px 0;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--accent);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .cli-input-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .cli-input-box { position: relative; flex: 1; min-width: 150px; }
+
+    .cli-ghost {
+      position: absolute;
+      inset: 0;
+      color: var(--text-3);
+      pointer-events: none;
+      white-space: pre;
+      overflow: hidden;
+    }
+
+    .cli-input {
+      position: relative;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      caret-color: var(--accent);
+    }
+
+    .cli-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .chip-cmd {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .chip-cmd:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ================= MATRIX OVERLAY ================= */
+    .matrix-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #050505;
+      display: none;
+    }
+
+    .matrix-overlay.open { display: block; }
+    .matrix-overlay canvas { display: block; width: 100%; height: 100%; }
+
+    .matrix-exit {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 95;
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 3px;
+      border: 1px solid var(--accent);
+      background: rgba(8, 8, 8, 0.9);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      max-width: calc(100% - 36px);
+      padding: 9px 13px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      display: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <button class="brand" id="brandHome">&lt;HoangHaoHanx /&gt;</button>
+      <nav class="nav-right" aria-label="Main navigation">
+        <button class="nav-btn active" data-nav="gui" data-scroll="top" data-i18n="navHome">Home</button>
+        <button class="nav-btn" data-nav="gui" data-scroll="work" data-i18n="navWork">Work</button>
+        <button class="nav-btn" data-nav="gui" data-scroll="about" data-i18n="navAbout">About</button>
+        <button class="nav-btn" data-nav="gui" data-scroll="contact" data-i18n="navContact">Contact</button>
+        <button class="nav-pill" id="btnLang" title="Switch language (EN / VI)">EN / vi</button>
+        <button class="nav-pill" id="toggleCliBtn" title="Toggle Web CLI (`)">$_ cli</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: GRID PORTFOLIO ==================== -->
+    <div class="view-panel active" id="view-gui">
+      <section class="hero" id="top">
+        <div class="kicker">/* <span data-i18n="kicker">Developer · Rust &amp; Linux Systems</span> */</div>
+        <h1 class="hero-title">
+          <span data-i18n="heroLine1">Hi, I'm HoangHaoHanx.</span>
+          <span class="muted" data-i18n="heroLine2">I build fast, reliable CLI &amp; system tools</span>
+        </h1>
+        <p class="hero-desc" data-i18n="heroDesc"></p>
+        <div class="hero-actions">
+          <button class="btn-neon" id="btnViewWork"><span data-i18n="ctaWork">View Work</span> <span>-&gt;</span></button>
+          <button class="btn-outline" id="btnLaunchCli" data-i18n="ctaCli">$_ Open Web CLI</button>
+          <button class="btn-outline" id="btnThemeCycle">theme: <span id="themeBadge">matrix</span></button>
+        </div>
+      </section>
+
+      <!-- WORK / PINNED PROJECTS -->
+      <section class="section" id="work">
+        <div class="sec-head">
+          <div class="sec-label">/* <span data-i18n="secWork">Pinned Projects — Active &amp; Collaborations</span> */</div>
+          <div class="filter-row" id="projFilters">
+            <button class="filter-btn active" data-filter="all" data-i18n="filterAll">All</button>
+            <button class="filter-btn" data-filter="building" data-i18n="filterBuilding">Building</button>
+            <button class="filter-btn" data-filter="collab" data-i18n="filterCollab">Collaborating</button>
+            <button class="filter-btn" data-filter="fav" data-i18n="filterFav">Following</button>
+          </div>
+        </div>
+        <div class="work-grid" id="workGrid"></div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="section" id="about">
+        <div class="sec-head">
+          <div class="sec-label">/* <span data-i18n="secAbout">About &amp; Daily Stack</span> */</div>
+        </div>
+        <div class="about-grid">
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="card-title" data-i18n="langTitle">Languages I use the most</span>
+                <span class="badge">daily</span>
+              </div>
+              <div class="lang-row">
+                <div class="lang-meta"><span>Rust</span><span>60%</span></div>
+                <div class="lang-bar"><div class="lang-fill" style="width:60%"></div></div>
+              </div>
+              <div class="lang-row">
+                <div class="lang-meta"><span>C++ &amp; C#</span><span>30%</span></div>
+                <div class="lang-bar"><div class="lang-fill" style="width:30%"></div></div>
+              </div>
+              <div class="lang-row" style="margin-bottom:0">
+                <div class="lang-meta"><span>Go, TS, Java, Lua, Shell</span><span>10%</span></div>
+                <div class="lang-bar"><div class="lang-fill" style="width:10%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="card-title" data-i18n="buildTitle">How I build</span>
+                <span class="badge">arch · termux</span>
+              </div>
+              <ul class="about-list" id="aboutList"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT: DIRECT GMAIL + BIO LINKS -->
+      <section class="section" id="contact">
+        <div class="sec-head">
+          <div class="sec-label">/* <span data-i18n="secContact">Direct Gmail &amp; Social Links</span> */</div>
+        </div>
+        <div class="contact-grid">
+          <div class="card">
+            <div class="card-top">
+              <span class="card-title" data-i18n="gmailBoxTitle">Direct Gmail Contact</span>
+              <span class="badge" id="gmailTargetLabel">hl283267@gmail.com</span>
+            </div>
+            <form class="gmail-form" id="gmailForm" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="fName" data-i18n="labelName">Name</label>
+                  <input id="fName" type="text" required />
+                </div>
+                <div class="field">
+                  <label for="fEmail" data-i18n="labelEmail">Your Email</label>
+                  <input id="fEmail" type="email" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="fSubject" data-i18n="labelSubject">Subject</label>
+                <input id="fSubject" type="text" required />
+              </div>
+              <div class="field">
+                <label for="fMessage" data-i18n="labelMessage">Message</label>
+                <textarea id="fMessage" required></textarea>
+              </div>
+              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+              <div class="form-actions">
+                <button type="submit" class="btn-neon"><span data-i18n="btnSendGmail">Compose in Gmail</span> <span>-&gt;</span></button>
+                <button type="button" class="btn-outline" id="btnCopyGmail" data-i18n="btnCopyGmail">Copy Gmail</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bio-stack" id="bioGrid"></div>
+        </div>
+      </section>
+
+      <footer>
+        <span>&lt;HoangHaoHanx /&gt; · Arch Linux &amp; Termux</span>
+        <span data-i18n="footerTip">Press ` to toggle Web CLI</span>
+      </footer>
+    </div>
+
+    <!-- ==================== VIEW 2: WEB CLI ==================== -->
+    <div class="view-panel" id="view-cli">
+      <div class="cli-shell">
+        <div class="cli-bar">
+          <div><strong>visitor@hoanghaohanx</strong> — Tab: autocomplete | Up/Down: history | Ctrl+L: clear</div>
+          <button class="chip-cmd" id="btnBackGui" data-i18n="backGui">&lt;- Back to Grid</button>
+        </div>
+        <div class="cli-body" id="cliBody">
+          <div id="cliHistory"></div>
+          <form class="cli-input-wrap" id="cliForm">
+            <span id="cliPrompt"></span>
+            <div class="cli-input-box">
+              <div class="cli-ghost" id="cliGhost"></div>
+              <input class="cli-input" id="cliInput" type="text" autocomplete="off" spellcheck="false" aria-label="CLI input" />
+            </div>
+          </form>
+        </div>
+        <div class="cli-chips">
+          <button class="chip-cmd" data-run="help">help</button>
+          <button class="chip-cmd" data-run="sumfetch">sumfetch</button>
+          <button class="chip-cmd" data-run="tree">tree</button>
+          <button class="chip-cmd" data-run="ls">ls</button>
+          <button class="chip-cmd" data-run="projects">projects</button>
+          <button class="chip-cmd" data-run="uname -a">uname -a</button>
+          <button class="chip-cmd" data-run="ping">ping</button>
+          <button class="chip-cmd" data-run="matrix">matrix</button>
+          <button class="chip-cmd" data-run="gmail">gmail</button>
+          <button class="chip-cmd" data-run="lang vi">lang vi</button>
+          <button class="chip-cmd" data-run="lang en">lang en</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MATRIX ASCII OVERLAY -->
+  <div class="matrix-overlay" id="matrixOverlay" aria-hidden="true">
+    <canvas id="matrixCanvas"></canvas>
+    <button class="matrix-exit" id="btnMatrixExit">[ESC] exit matrix</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const BOOT_TIME = Date.now();
+
+    // =========================================================================
+    // 1. CONFIG LAYER
+    // =========================================================================
+    const CONFIG = {
+      name: "HoangHaoHanx",
+      alias: "@ryuhiyami",
+      gmail: "hl283267@gmail.com",
+      ps1User: "visitor",
+      ps1Host: "hoanghaohanx",
+      socials: [
+        { id: "github", label: "GitHub", sub: "github.com/HoangHaoHanx", value: "https://github.com/HoangHaoHanx", action: "link" },
+        { id: "gmail", label: "Gmail", sub: "hl283267@gmail.com", value: "hl283267@gmail.com", action: "copy" },
+        { id: "facebook", label: "Facebook", sub: "facebook.com/share/1PxQBghTfs/", value: "https://www.facebook.com/share/1PxQBghTfs/", action: "link" },
+        { id: "youtube", label: "YouTube", sub: "youtube.com/@ryuhiyami", value: "https://youtube.com/@ryuhiyami?si=VYX2kaeANmj51u0M", action: "link" },
+        { id: "discord", label: "Discord", sub: "@ryuhiyami", value: "@ryuhiyami", action: "copy" },
+        { id: "zalo", label: "Zalo", sub: "0395276702", value: "0395276702", action: "copy" }
+      ],
+      projects: [
+        {
+          repo: "HoangHaoHanx/Install_minecraft_server",
+          name: "Install_minecraft_server",
+          owner: "HoangHaoHanx",
+          kind: "building",
+          stars: 2,
+          updated: "",
+          desc: {
+            en: "Cross-platform Minecraft server installer & built-in Web/CLI manager for Windows, macOS, Linux, Docker, and Android (Termux). Multi-JDK 8/17/25, Paper/Purpur/LeafMC/Fabric, Crafty 4, MCSManager & GeyserMC.",
+            vi: "Trình cài đặt và quản lý server Minecraft đa nền tảng cho Windows, macOS, Linux, Docker và Android (Termux). Hỗ trợ Multi-JDK 8/17/25, Paper/Purpur/LeafMC/Fabric, Crafty 4, MCSManager và GeyserMC."
+          },
+          tags: ["Java", "Shell", "Web/CLI", "Termux"],
+          url: "https://github.com/HoangHaoHanx/Install_minecraft_server"
+        },
+        {
+          repo: "nyanpathecat/AnimeVietSub_TUI",
+          name: "AnimeVietSub_TUI",
+          owner: "nyanpathecat",
+          kind: "collab",
+          stars: 2,
+          updated: "",
+          desc: {
+            en: "Terminal UI for browsing and watching AnimeVietSub directly on Linux — an open-source collaboration.",
+            vi: "Giao diện Terminal (TUI) xem AnimeVietSub trực tiếp trên Linux — dự án mã nguồn mở hợp tác phát triển cùng bạn bè."
+          },
+          tags: ["Go", "TUI", "Linux"],
+          url: "https://github.com/nyanpathecat/AnimeVietSub_TUI"
+        },
+        {
+          repo: "duy123450/wiki_CPK",
+          name: "wiki_CPK",
+          owner: "duy123450",
+          kind: "collab",
+          stars: 2,
+          updated: "",
+          desc: {
+            en: "Community Wiki web project currently co-developed and maintained with collaborators.",
+            vi: "Dự án trang Wiki cộng đồng đang cùng hợp tác xây dựng và duy trì."
+          },
+          tags: ["JavaScript", "Web", "Docs"],
+          url: "https://github.com/duy123450/wiki_CPK"
+        },
+        {
+          repo: null,
+          name: "Termux & Portable Tools",
+          owner: "HoangHaoHanx",
+          kind: "building",
+          stars: 0,
+          updated: "",
+          desc: {
+            en: "Self-hosted lightweight web dashboards, Rust/Node bridges, and one-command Termux launchers built for mobile hardware.",
+            vi: "Bộ dashboard web siêu nhẹ, cầu nối Rust/Node và script khởi chạy 1 lệnh tối ưu cho phần cứng di động trên Termux."
+          },
+          tags: ["Rust", "Node.js", "Termux"],
+          url: "https://github.com/HoangHaoHanx"
+        },
+        {
+          repo: "starling-client/starling",
+          name: "Starling",
+          owner: "starling-client",
+          kind: "fav",
+          stars: 0,
+          updated: "",
+          desc: {
+            en: "An open-source client project I like and follow closely.",
+            vi: "Dự án mã nguồn mở mình yêu thích và thường xuyên theo dõi."
+          },
+          tags: ["Open-Source", "Client"],
+          url: "https://github.com/starling-client/starling"
+        },
+        {
+          repo: "realidkroo/Mochy-Music",
+          name: "Mochy-Music",
+          owner: "realidkroo",
+          kind: "fav",
+          stars: 0,
+          updated: "",
+          desc: {
+            en: "A music project I enjoy using and keeping an eye on.",
+            vi: "Dự án nghe nhạc mã nguồn mở mình thường dùng và theo dõi."
+          },
+          tags: ["Music", "Open-Source"],
+          url: "https://github.com/realidkroo/Mochy-Music"
+        }
+      ],
+      anime: [
+        "The Apothecary Diaries (Kusuriya no Hitorigoto)",
+        "Jujutsu Kaisen",
+        "One Punch Man",
+        "Blue Box",
+        "The Angel Next Door Spoils Me Rotten",
+        "Mushoku Tensei: Jobless Reincarnation",
+        "That Time I Got Reincarnated as a Slime",
+        "Alya Sometimes Hides Her Feelings in Russian",
+        "Wistoria: Wand and Sword",
+        "Cosmic Princess Kaguya!"
+      ]
+    };
+
+    // =========================================================================
+    // 2. BILINGUAL DICTIONARY (100% EN / 100% VI — ZERO EMOJIS)
+    // =========================================================================
+    const I18N = {
+      en: {
+        navHome: "Home",
+        navWork: "Work",
+        navAbout: "About",
+        navContact: "Contact",
+        kicker: "Developer · Rust & Linux Systems",
+        heroLine1: "Hi, I'm HoangHaoHanx.",
+        heroLine2: "I build fast, reliable CLI & system tools",
+        heroDesc: "A developer focused on Rust, C++, C#, terminal UIs, and lightweight tooling for Arch Linux and Android (Termux). Building zero-bloat, cross-platform software that performs anywhere.",
+        ctaWork: "View Work",
+        ctaCli: "$_ Open Web CLI",
+        secWork: "Pinned Projects — Active & Collaborations",
+        filterAll: "All",
+        filterBuilding: "Building",
+        filterCollab: "Collaborating",
+        filterFav: "Following",
+        secAbout: "About & Daily Stack",
+        langTitle: "Languages I use the most",
+        buildTitle: "How I build",
+        aboutItems: [
+          ["Fast & low-footprint:", "Keep memory and CPU lean; if it runs smoothly in Termux on a phone, it flies everywhere."],
+          ["Cross-platform:", "One-line scripts and portable binaries for Linux, Windows, macOS, Docker, and Android."],
+          ["Terminal-first, Web-optional:", "Snappy CLI/TUI workflows for power users paired with clean minimal web interfaces."],
+          ["Ecosystem:", "Tokio, Ratatui, Clap, Serde, PaperMC, GeyserMC, Neovim, tmux, Docker."]
+        ],
+        secContact: "Direct Gmail & Social Links",
+        gmailBoxTitle: "Direct Gmail Contact",
+        labelName: "Name",
+        labelEmail: "Your Email",
+        labelSubject: "Subject",
+        labelMessage: "Message",
+        phName: "Your name",
+        phEmail: "you@gmail.com",
+        phSubject: "Project inquiry / Collaboration",
+        phMessage: "Write your message here...",
+        btnSendGmail: "Compose in Gmail",
+        btnCopyGmail: "Copy Gmail",
+        footerTip: "Press ` to toggle Web CLI",
+        backGui: "<- Back to Grid",
+        badgeBuilding: "BUILDING",
+        badgeCollab: "COLLAB",
+        badgeFav: "FOLLOWING",
+        repoBtn: "Repo ->",
+        updatedLabel: "updated",
+        copied: "Copied",
+        formErr: "Please fill in your name, valid email, subject, and message.",
+        formOkPrefix: "Gmail compose draft ready. Target:",
+        cliHelp: [
+          "Available commands (Tab: autocomplete, Up/Down: history, Ctrl+L: clear):",
+          "  sumfetch          System & developer profile summary",
+          "  ls / cd / pwd     Browse virtual Arch Linux filesystem",
+          "  cat <file>        Read a virtual file (e.g. cat README.md)",
+          "  tree              Display virtual directory tree",
+          "  projects / collab Pinned repositories (synced with GitHub API)",
+          "  stack / social    Daily tech stack and social links",
+          "  gmail             Jump to direct Gmail contact form",
+          "  uname -a / uptime Linux kernel and session uptime info",
+          "  ping [host]       Simulated network ping (default: github.com)",
+          "  matrix            Monochrome ASCII rain (ESC to exit)",
+          "  anime             Favorite anime watchlist",
+          "  lang <en|vi>      Switch language (100% EN / 100% VI)",
+          "  theme <ls|set>    Switch theme (matrix | arch | violet | gruvbox)",
+          "  calc <expr>       Safe calculator (e.g. calc 1024 * 8)",
+          "  gui / clear       Return to Grid view or clear screen"
+        ].join("\n"),
+        cliNotFound: "zsh: command not found:",
+        cliTryHelp: "Type 'help' to list commands."
+      },
+      vi: {
+        navHome: "Trang chủ",
+        navWork: "Dự án",
+        navAbout: "Giới thiệu",
+        navContact: "Liên hệ",
+        kicker: "Lập trình viên · Rust & Hệ thống Linux",
+        heroLine1: "Xin chào, tôi là HoangHaoHanx.",
+        heroLine2: "Tôi xây dựng công cụ CLI & hệ thống tối ưu",
+        heroDesc: "Lập trình viên tập trung vào Rust, C++, C#, giao diện dòng lệnh (TUI/CLI) và công cụ gọn nhẹ cho Arch Linux cùng Android (Termux). Ưu tiên hiệu năng, ít tốn tài nguyên và chạy đa nền tảng.",
+        ctaWork: "Xem dự án",
+        ctaCli: "$_ Mở Web CLI",
+        secWork: "Dự án đã ghim — Đang làm & Hợp tác",
+        filterAll: "Tất cả",
+        filterBuilding: "Đang làm",
+        filterCollab: "Hợp tác",
+        filterFav: "Theo dõi",
+        secAbout: "Giới thiệu & Công nghệ",
+        langTitle: "Ngôn ngữ dùng nhiều nhất",
+        buildTitle: "Nguyên tắc làm sản phẩm",
+        aboutItems: [
+          ["Nhanh & ít tốn tài nguyên:", "Giữ RAM và CPU tối giản; chạy mượt trên Termux Android thì sẽ bay trên mọi máy tính/VPS."],
+          ["Đa nền tảng:", "Script 1 lệnh và binary gọn nhẹ cho Linux, Windows, macOS, Docker và Android."],
+          ["Ưu tiên Terminal, Web tối giản:", "Luồng làm việc CLI/TUI tốc độ cao kết hợp giao diện web gọn sạch khi cần."],
+          ["Hệ sinh thái:", "Tokio, Ratatui, Clap, Serde, PaperMC, GeyserMC, Neovim, tmux, Docker."]
+        ],
+        secContact: "Liên hệ Gmail trực tiếp & Mạng xã hội",
+        gmailBoxTitle: "Gửi Gmail trực tiếp",
+        labelName: "Tên của bạn",
+        labelEmail: "Email của bạn",
+        labelSubject: "Tiêu đề",
+        labelMessage: "Nội dung",
+        phName: "Nhập tên của bạn",
+        phEmail: "ban@gmail.com",
+        phSubject: "Trao đổi dự án / Hợp tác",
+        phMessage: "Nhập nội dung cần trao đổi...",
+        btnSendGmail: "Soạn qua Gmail",
+        btnCopyGmail: "Sao chép Gmail",
+        footerTip: "Nhấn ` để bật/tắt Web CLI",
+        backGui: "<- Về giao diện Grid",
+        badgeBuilding: "ĐANG LÀM",
+        badgeCollab: "HỢP TÁC",
+        badgeFav: "THEO DÕI",
+        repoBtn: "Repo ->",
+        updatedLabel: "cập nhật",
+        copied: "Đã sao chép",
+        formErr: "Vui lòng điền đầy đủ tên, email hợp lệ, tiêu đề và nội dung.",
+        formOkPrefix: "Đã tạo bản nháp Gmail trực tiếp tới:",
+        cliHelp: [
+          "Danh sách lệnh (Tab: tự hoàn thành, Lên/Xuống: lịch sử, Ctrl+L: xóa):",
+          "  sumfetch          Thông tin hệ thống và hồ sơ",
+          "  ls / cd / pwd     Duyệt thư mục ảo chuẩn Arch Linux",
+          "  cat <file>        Đọc file ảo (vd: cat README.md)",
+          "  tree              In sơ đồ cây thư mục ảo",
+          "  projects / collab Dự án đã ghim (đồng bộ GitHub API)",
+          "  stack / social    Ngôn ngữ hằng ngày và liên kết MXH",
+          "  gmail             Mở khung gửi Gmail trực tiếp",
+          "  uname -a / uptime Thông tin nhân Linux và thời gian chạy",
+          "  ping [host]       Giả lập ping mạng (mặc định: github.com)",
+          "  matrix            Hiệu ứng mưa ASCII đơn sắc (ESC để thoát)",
+          "  anime             Danh sách anime yêu thích",
+          "  lang <en|vi>      Chuyển ngôn ngữ (100% EN / 100% VI)",
+          "  theme <ls|set>    Đổi theme (matrix | arch | violet | gruvbox)",
+          "  calc <biểu thức>  Máy tính nhanh (vd: calc 1024 * 8)",
+          "  gui / clear       Về giao diện Grid hoặc xóa màn hình"
+        ].join("\n"),
+        cliNotFound: "zsh: không tìm thấy lệnh:",
+        cliTryHelp: "Gõ 'help' để xem danh sách lệnh."
+      }
+    };
+
+    const THEMES = ["matrix", "arch", "violet", "gruvbox"];
+    let themeIndex = 0;
+    let currentLang = "en";
+    let currentFilter = "all";
+    let cwd = "~";
+
+    // =========================================================================
+    // 3. LIVE GITHUB API SYNC (15-min localStorage cache, non-blocking)
+    // =========================================================================
+    async function syncGitHubRepos() {
+      const CACHE_KEY = "hhh_gh_sync_v1";
+      const TTL = 15 * 60 * 1000;
+
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < TTL && parsed.data) {
+            applyRepoData(parsed.data);
+            return;
+          }
+        }
+      } catch {}
+
+      const targets = CONFIG.projects.filter(p => p.repo);
+      const results = {};
+      let okCount = 0;
+
+      await Promise.all(targets.map(async (p) => {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${p.repo}`, {
+            headers: { Accept: "application/vnd.github+json" }
+          });
+          if (!res.ok) return;
+          const json = await res.json();
+          results[p.repo] = {
+            stars: json.stargazers_count ?? p.stars,
+            lang: json.language || null,
+            updated: json.pushed_at ? json.pushed_at.slice(0, 10) : ""
+          };
+          okCount++;
+        } catch {}
+      }));
+
+      if (okCount > 0) {
+        applyRepoData(results);
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: results }));
+        } catch {}
+      }
+    }
+
+    function applyRepoData(map) {
+      CONFIG.projects.forEach(p => {
+        const info = p.repo && map[p.repo];
+        if (!info) return;
+        p.stars = info.stars;
+        if (info.updated) p.updated = info.updated;
+        if (info.lang && !p.tags.includes(info.lang)) {
+          p.tags.unshift(info.lang);
+        }
+      });
+      renderProjects();
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS & RENDERERS
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(`[OK] ${I18N[currentLang].copied} ${label}: ${text}`);
+    }
+
+    function applyTheme(name) {
+      if (!THEMES.includes(name)) return false;
+      themeIndex = THEMES.indexOf(name);
+      document.documentElement.dataset.theme = name === "matrix" ? "" : name;
+      document.getElementById("themeBadge").textContent = name;
+      return true;
+    }
+
+    function renderProjects() {
+      const t = I18N[currentLang];
+      const grid = document.getElementById("workGrid");
+      const list = currentFilter === "all"
+        ? CONFIG.projects
+        : CONFIG.projects.filter(p => p.kind === currentFilter);
+
+      grid.innerHTML = list.map(p => {
+        const badgeText = p.kind === "building"
+          ? (p.stars ? `${t.badgeBuilding} · *${p.stars}` : t.badgeBuilding)
+          : p.kind === "collab"
+            ? `${t.badgeCollab} · *${p.stars}`
+            : (p.stars ? `${t.badgeFav} · *${p.stars}` : t.badgeFav);
+
+        const metaLine = p.updated ? `<div class="card-meta-line">// ${t.updatedLabel}: ${p.updated}</div>` : "";
+
+        return `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="card-title">${p.owner}/${p.name}</span>
+                <span class="badge ${p.kind === "fav" ? "muted" : ""}">${badgeText}</span>
+              </div>
+              <p class="card-desc">${p.desc[currentLang]}</p>
+              ${metaLine}
+            </div>
+            <div class="card-foot">
+              <div class="tags">${p.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+              <button class="card-action" data-copy-url="${p.url}" data-copy-name="${p.name}">${t.repoBtn}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-copy-url]").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.copyUrl, btn.dataset.copyName));
+      });
+    }
+
+    function renderBioLinks() {
+      const bioGrid = document.getElementById("bioGrid");
+      bioGrid.innerHTML = CONFIG.socials.map(s => `
+        <button class="bio-card" data-val="${s.value}" data-label="${s.label}">
+          <div>
+            <span class="bio-label">${s.label}</span>
+            <span class="bio-sub">${s.sub}</span>
+          </div>
+          <span class="bio-arrow">${s.action === "copy" ? "[copy]" : "->"}</span>
+        </button>
+      `).join("");
+
+      bioGrid.querySelectorAll(".bio-card").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.val, btn.dataset.label));
+      });
+    }
+
+    function applyLang(lang) {
+      if (!I18N[lang]) return false;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key]) el.textContent = t[key];
+      });
+
+      document.getElementById("btnLang").textContent = lang === "en" ? "EN / vi" : "en / VI";
+      document.getElementById("gmailTargetLabel").textContent = CONFIG.gmail;
+      document.getElementById("fName").placeholder = t.phName;
+      document.getElementById("fEmail").placeholder = t.phEmail;
+      document.getElementById("fSubject").placeholder = t.phSubject;
+      document.getElementById("fMessage").placeholder = t.phMessage;
+
+      document.getElementById("aboutList").innerHTML = t.aboutItems
+        .map(([head, body]) => `<li><strong>${head}</strong> ${body}</li>`)
+        .join("");
+
+      renderProjects();
+      renderBioLinks();
+      return true;
+    }
+
+    // Direct Gmail Form
+    const gmailForm = document.getElementById("gmailForm");
+    const formStatus = document.getElementById("formStatus");
+
+    gmailForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = I18N[currentLang];
+      const name = document.getElementById("fName").value.trim();
+      const email = document.getElementById("fEmail").value.trim();
+      const subject = document.getElementById("fSubject").value.trim();
+      const message = document.getElementById("fMessage").value.trim();
+
+      if (!name || !email || !email.includes("@") || !subject || !message) {
+        formStatus.className = "form-status show err";
+        formStatus.textContent = t.formErr;
+        return;
+      }
+
+      const fullBody = `From: ${name} (${email})\n\n${message}`;
+      const gmailUrl =
+        `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONFIG.gmail)}` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(fullBody)}`;
+
+      formStatus.className = "form-status show ok";
+      formStatus.innerHTML =
+        `${t.formOkPrefix} <strong>${CONFIG.gmail}</strong><br>` +
+        `<a href="${gmailUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:var(--text);">Open Gmail Compose URL -&gt;</a>`;
+
+      copyText(`To: ${CONFIG.gmail} | Subject: ${subject}\n${fullBody}`, "Gmail Draft");
+
+      try { window.open(gmailUrl, "_blank", "noopener,noreferrer"); } catch {}
+    });
+
+    document.getElementById("btnCopyGmail").addEventListener("click", () => copyText(CONFIG.gmail, "Gmail"));
+
+    // Filters & Mode Switching
+    document.getElementById("projFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll("#projFilters .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderProjects();
+    });
+
+    const viewGui = document.getElementById("view-gui");
+    const viewCli = document.getElementById("view-cli");
+    const toggleCliBtn = document.getElementById("toggleCliBtn");
+    const cliInput = document.getElementById("cliInput");
+    const cliGhost = document.getElementById("cliGhost");
+    const cliHistoryEl = document.getElementById("cliHistory");
+    const cliBody = document.getElementById("cliBody");
+    const cliPrompt = document.getElementById("cliPrompt");
+
+    function renderPrompt() {
+      cliPrompt.innerHTML =
+        `<span class="ps1-user">${CONFIG.ps1User}</span>` +
+        `<span class="ps1-sep">@</span>` +
+        `<span class="ps1-host">${CONFIG.ps1Host}</span>` +
+        `<span class="ps1-sep">:</span>` +
+        `<span class="ps1-path">${cwd}</span>` +
+        `<span class="ps1-sep">$</span>`;
+    }
+
+    function setMode(mode) {
+      const isCli = mode === "cli";
+      viewGui.classList.toggle("active", !isCli);
+      viewCli.classList.toggle("active", isCli);
+      toggleCliBtn.classList.toggle("active", isCli);
+      if (isCli) setTimeout(() => cliInput.focus(), 40);
+    }
+
+    document.getElementById("btnLang").addEventListener("click", () => {
+      const next = currentLang === "en" ? "vi" : "en";
+      applyLang(next);
+      showToast(`[OK] Language: ${next.toUpperCase()}`);
+    });
+
+    toggleCliBtn.addEventListener("click", () => setMode(viewCli.classList.contains("active") ? "gui" : "cli"));
+    document.getElementById("btnLaunchCli").addEventListener("click", () => setMode("cli"));
+    document.getElementById("btnBackGui").addEventListener("click", () => setMode("gui"));
+    document.getElementById("btnViewWork").addEventListener("click", () => {
+      document.getElementById("work").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("brandHome").addEventListener("click", () => {
+      setMode("gui");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("btnThemeCycle").addEventListener("click", () => {
+      const next = THEMES[(themeIndex + 1) % THEMES.length];
+      applyTheme(next);
+      showToast(`[OK] Theme: ${next}`);
+    });
+
+    document.querySelectorAll("[data-nav='gui']").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setMode("gui");
+        document.querySelectorAll("[data-nav='gui']").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const el = document.getElementById(btn.dataset.scroll);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    // =========================================================================
+    // 5. VIRTUAL ARCH LINUX FILESYSTEM
+    // =========================================================================
+    function getVFS() {
+      const projFiles = {};
+      CONFIG.projects.forEach(p => {
+        projFiles[`${p.name.replace(/\s+/g, "_")}.md`] =
+          `# ${p.owner}/${p.name}\n\n` +
+          `Status: ${p.kind.toUpperCase()} | Stars: ${p.stars}${p.updated ? ` | Updated: ${p.updated}` : ""}\n` +
+          `Tags:   ${p.tags.join(", ")}\n` +
+          `Repo:   ${p.url}\n\n` +
+          `${p.desc[currentLang]}`;
+      });
+
+      return {
+        "~": {
+          type: "dir",
+          children: {
+            "README.md": `# ${CONFIG.name} (${CONFIG.alias})\n\n${I18N[currentLang].heroDesc}\n\nGitHub: https://github.com/HoangHaoHanx\nGmail:  ${CONFIG.gmail}`,
+            "skills.json": JSON.stringify({
+              main: { Rust: "60%", "C++ & C#": "30%", "Go/TS/Java/Lua/Shell": "10%" },
+              os: ["Arch Linux (Hyprland)", "Android (Termux)", "Windows", "macOS"],
+              crates: ["tokio", "ratatui", "clap", "serde"]
+            }, null, 2),
+            "contact.txt": CONFIG.socials.map(s => `${s.label.padEnd(10)} ${s.value}`).join("\n"),
+            "anime.log": CONFIG.anime.map((a, i) => `${String(i + 1).padStart(2, "0")}. ${a}`).join("\n"),
+            "projects": { type: "dir", children: projFiles }
+          }
+        }
+      };
+    }
+
+    function resolveDir(path) {
+      const vfs = getVFS();
+      if (path === "~" || path === "/home/hoanghaohanx") return vfs["~"];
+      if (path === "~/projects") return vfs["~"].children.projects;
+      return null;
+    }
+
+    // =========================================================================
+    // 6. MATRIX ASCII CANVAS (LIGHTWEIGHT 2D, ZERO BLOAT)
+    // =========================================================================
+    const matrixOverlay = document.getElementById("matrixOverlay");
+    const matrixCanvas = document.getElementById("matrixCanvas");
+    let matrixTimer = null;
+
+    function startMatrix() {
+      matrixOverlay.classList.add("open");
+      matrixOverlay.setAttribute("aria-hidden", "false");
+      const ctx = matrixCanvas.getContext("2d");
+      const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz$+-*/=<>[]{}#";
+      const fontSize = 14;
+      let cols = 0;
+      let drops = [];
+
+      function resize() {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+        cols = Math.floor(matrixCanvas.width / fontSize);
+        drops = Array(cols).fill(1);
+      }
+      resize();
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00ff41";
+
+      clearInterval(matrixTimer);
+      matrixTimer = setInterval(() => {
+        ctx.fillStyle = "rgba(5, 5, 5, 0.08)";
+        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        ctx.fillStyle = accent;
+        ctx.font = `${fontSize}px monospace`;
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
+          drops[i]++;
+        }
+      }, 50);
+    }
+
+    function stopMatrix() {
+      clearInterval(matrixTimer);
+      matrixTimer = null;
+      matrixOverlay.classList.remove("open");
+      matrixOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("btnMatrixExit").addEventListener("click", stopMatrix);
+    matrixOverlay.addEventListener("click", stopMatrix);
+
+    // =========================================================================
+    // 7. WEB CLI COMMAND REGISTRY
+    // =========================================================================
+    function appendCliOutput(rawCmd, outputHtml) {
+      const entry = document.createElement("div");
+      entry.className = "cli-entry";
+      entry.innerHTML = `
+        <div>
+          <span class="ps1-user">${CONFIG.ps1User}</span><span class="ps1-sep">@</span><span class="ps1-host">${CONFIG.ps1Host}</span><span class="ps1-sep">:</span><span class="ps1-path">${cwd}</span><span class="ps1-sep">$</span> ${rawCmd}
+        </div>
+        <div class="cli-out">${outputHtml}</div>
+      `;
+      cliHistoryEl.appendChild(entry);
+      cliBody.scrollTop = cliBody.scrollHeight;
+      return entry.querySelector(".cli-out");
+    }
+
+    const BIN = {
+      help: () => I18N[currentLang].cliHelp,
+
+      sumfetch: () => `<pre>       /\\           ${CONFIG.ps1User}@${CONFIG.ps1Host}
+      /  \\          ---------------------------
+     /\\   \\         Name:     ${CONFIG.name} (${CONFIG.alias})
+    /      \\        OS:       Arch Linux · Hyprland · Termux
+   /   ,,   \\       Main:     Rust (60%) · C++ &amp; C# (30%)
+  /   |  |  -\\      Building: Install_minecraft_server
+ /_-''    ''-_\\     Collab:   AnimeVietSub_TUI · wiki_CPK
+                    Gmail:    ${CONFIG.gmail}
+                    GitHub:   github.com/HoangHaoHanx</pre>`,
+
+      neofetch: () => BIN.sumfetch(),
+      whoami: () => `${CONFIG.name} (${CONFIG.alias}) — ${I18N[currentLang].kicker}`,
+      pwd: () => cwd.replace("~", "/home/hoanghaohanx"),
+
+      ls: (args) => {
+        const target = args[0] === "projects" || args[0] === "projects/" ? "~/projects" : cwd;
+        const dir = resolveDir(target);
+        if (!dir) return `ls: cannot access '${args[0]}': No such file or directory`;
+        return Object.keys(dir.children).map(k =>
+          typeof dir.children[k] === "object" ? `${k}/` : k
+        ).join("   ");
+      },
+
+      cd: (args) => {
+        const dest = (args[0] || "~").replace(/\/+$/, "");
+        if (dest === "~" || dest === "" || (dest === ".." && cwd === "~/projects")) {
+          cwd = "~";
+          renderPrompt();
+          return "";
+        }
+        if ((dest === "projects" && cwd === "~") || dest === "~/projects") {
+          cwd = "~/projects";
+          renderPrompt();
+          return "";
+        }
+        return `cd: no such directory: ${args[0]}`;
+      },
+
+      cat: (args) => {
+        if (!args[0]) return "Usage: cat <filename> (try: ls, then cat README.md)";
+        const raw = args[0];
+        const vfs = getVFS();
+        let file = null;
+        if (raw.startsWith("projects/")) {
+          file = vfs["~"].children.projects.children[raw.slice(9)];
+        } else {
+          const dir = resolveDir(cwd);
+          file = dir && dir.children[raw];
+        }
+        if (!file) return `cat: ${raw}: No such file or directory`;
+        if (typeof file === "object") return `cat: ${raw}: Is a directory`;
+        return file;
+      },
+
+      tree: () => {
+        const vfs = getVFS();
+        const rootKeys = Object.keys(vfs["~"].children);
+        const projKeys = Object.keys(vfs["~"].children.projects.children);
+        const lines = ["."];
+        rootKeys.forEach((k, idx) => {
+          const isLast = idx === rootKeys.length - 1;
+          const prefix = isLast ? "`-- " : "|-- ";
+          if (k === "projects") {
+            lines.push(`${prefix}projects/`);
+            projKeys.forEach((pk, pidx) => {
+              const pLast = pidx === projKeys.length - 1;
+              lines.push(`${isLast ? "    " : "|   "}${pLast ? "`-- " : "|-- "}${pk}`);
+            });
+          } else {
+            lines.push(`${prefix}${k}`);
+          }
+        });
+        return lines.join("\n");
+      },
+
+      projects: () => CONFIG.projects
+        .filter(p => p.kind === "building" || p.kind === "collab")
+        .map(p => `[${p.kind === "collab" ? "COLLAB" : "OWNER"} · *${p.stars}] ${p.owner}/${p.name}\n  ${p.desc[currentLang]}\n  -> ${p.url}`)
+        .join("\n\n"),
+
+      collab: () => CONFIG.projects
+        .filter(p => p.kind === "collab")
+        .map(p => `[COLLAB · *${p.stars}] ${p.owner}/${p.name} (${p.tags.join(", ")})\n  ${p.desc[currentLang]}\n  -> ${p.url}`)
+        .join("\n\n"),
+
+      stack: () => [
+        "Rust       [############--------] 60%",
+        "C++ & C#   [######--------------] 30%",
+        "Others     [##------------------] 10% (Go, TS, Java, Lua, Shell)",
+        "",
+        "Tools: Arch Linux, Hyprland, Termux, Cargo, Tokio, Ratatui, Neovim, Docker, PaperMC"
+      ].join("\n"),
+
+      social: () => CONFIG.socials.map(s => `- ${s.label.padEnd(10)} -> ${s.value}`).join("\n"),
+
+      gmail: () => {
+        setMode("gui");
+        setTimeout(() => {
+          document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+          document.getElementById("fName").focus();
+        }, 80);
+        return `Direct Gmail: ${CONFIG.gmail}`;
+      },
+
+      uname: () => "Linux hoanghaohanx 6.12-arch1-1 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux",
+
+      uptime: () => {
+        const secs = Math.floor((Date.now() - BOOT_TIME) / 1000);
+        const mins = Math.floor(secs / 60);
+        return `up ${mins} min, ${secs % 60} sec,  1 user,  load average: 0.08, 0.04, 0.01`;
+      },
+
+      ping: (args, outEl) => {
+        const host = args[0] || "github.com";
+        const times = [11.2, 10.8, 12.1, 11.4];
+        outEl.textContent = `PING ${host} (140.82.121.4) 56(84) bytes of data.`;
+        times.forEach((ms, i) => {
+          setTimeout(() => {
+            outEl.textContent += `\n64 bytes from ${host}: icmp_seq=${i + 1} ttl=56 time=${ms} ms`;
+            if (i === times.length - 1) {
+              outEl.textContent += `\n--- ${host} ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss`;
+            }
+            cliBody.scrollTop = cliBody.scrollHeight;
+          }, (i + 1) * 260);
+        });
+        return "__ASYNC__";
+      },
+
+      matrix: () => {
+        startMatrix();
+        return "[OK] Matrix started. Press ESC or click to exit.";
+      },
+
+      anime: () => "Favorite Anime Watchlist:\n" +
+        CONFIG.anime.map((a, i) => `  ${String(i + 1).padStart(2, "0")}. ${a}`).join("\n"),
+
+      lang: (args) => {
+        const target = (args[0] || "").toLowerCase();
+        if (!["en", "vi"].includes(target)) return "Usage: lang en | lang vi";
+        applyLang(target);
+        return `[OK] Language switched to: ${target.toUpperCase()}`;
+      },
+
+      theme: (args) => {
+        if (!args.length || args[0] === "ls") return `Themes: ${THEMES.join(", ")}\nUsage: theme set <name>`;
+        const name = args[0] === "set" ? args[1] : args[0];
+        if (!applyTheme(name)) return `Unknown theme '${name}'. Available: ${THEMES.join(", ")}`;
+        return `[OK] Theme set to: ${name}`;
+      },
+
+      calc: (args) => {
+        const expr = args.join(" ").trim();
+        if (!expr) return "Usage: calc 1024 * 8";
+        if (!/^[0-9+\-*/().\s]+$/.test(expr)) return "Error: only numbers and + - * / ( ) are allowed.";
+        try { return `${expr} = ${Function(`"use strict"; return (${expr})`)()}`; }
+        catch { return "Error: invalid expression."; }
+      },
+
+      sudo: () => "visitor is not in the sudoers file. This incident will be reported.",
+      gui: () => { setMode("gui"); return "[OK] Switched to Grid view."; },
+      clear: () => { cliHistoryEl.innerHTML = ""; return null; }
+    };
+
+    const COMMAND_NAMES = Object.keys(BIN);
+    const cmdHistory = [];
+    let histIdx = -1;
+
+    function execCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      cmdHistory.push(trimmed);
+      histIdx = cmdHistory.length;
+
+      const [cmdName, ...args] = trimmed.split(/\s+/);
+      const fn = BIN[cmdName.toLowerCase()];
+      const t = I18N[currentLang];
+
+      if (!fn) {
+        appendCliOutput(trimmed, `${t.cliNotFound} ${cmdName}. ${t.cliTryHelp}`);
+        return;
+      }
+
+      if (cmdName.toLowerCase() === "ping") {
+        const outEl = appendCliOutput(trimmed, "");
+        fn(args, outEl);
+        return;
+      }
+
+      const output = fn(args);
+      if (output !== null && output !== "__ASYNC__") {
+        appendCliOutput(trimmed, output);
+      }
+    }
+
+    function getMatch(val) {
+      if (!val) return "";
+      const parts = val.split(/\s+/);
+      if (parts.length === 1) {
+        return COMMAND_NAMES.find(c => c.startsWith(val.toLowerCase())) || "";
+      }
+      if (parts.length === 2 && ["cat", "cd", "ls"].includes(parts[0].toLowerCase())) {
+        const dir = resolveDir(cwd);
+        const candidates = dir ? Object.keys(dir.children) : [];
+        const m = candidates.find(f => f.toLowerCase().startsWith(parts[1].toLowerCase()));
+        return m ? `${parts[0]} ${m}` : "";
+      }
+      return "";
+    }
+
+    cliInput.addEventListener("input", () => {
+      const val = cliInput.value;
+      const match = getMatch(val);
+      cliGhost.textContent = match && match !== val ? val + match.slice(val.length) : "";
+    });
+
+    cliInput.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const match = getMatch(cliInput.value);
+        if (match) { cliInput.value = match; cliGhost.textContent = ""; }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (histIdx > 0) { histIdx--; cliInput.value = cmdHistory[histIdx]; cliGhost.textContent = ""; }
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (histIdx < cmdHistory.length - 1) { histIdx++; cliInput.value = cmdHistory[histIdx]; }
+        else { histIdx = cmdHistory.length; cliInput.value = ""; }
+        cliGhost.textContent = "";
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        BIN.clear();
+      }
+    });
+
+    document.getElementById("cliForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      execCommand(cliInput.value);
+      cliInput.value = "";
+      cliGhost.textContent = "";
+    });
+
+    cliBody.addEventListener("click", () => cliInput.focus());
+
+    document.querySelectorAll("[data-run]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        execCommand(btn.dataset.run);
+        cliInput.focus();
+      });
+    });
+
+    // Global shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (e.key === "Escape") {
+        if (matrixOverlay.classList.contains("open")) stopMatrix();
+      } else if (e.key === "`" && tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+        setMode(viewCli.classList.contains("active") ? "gui" : "cli");
+      }
+    });
+
+    // Boot
+    renderPrompt();
+    applyLang("en");
+    execCommand("sumfetch");
+    syncGitHubRepos();
+  </script>
+</body>
+</html>
